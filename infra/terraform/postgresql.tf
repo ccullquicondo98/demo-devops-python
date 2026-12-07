@@ -4,6 +4,7 @@ resource "azurerm_postgresql_flexible_server" "postgres" {
   location            = azurerm_resource_group.rg.location
 
   version = var.postgres_version
+  zone    = "1"
 
   administrator_login    = var.postgres_admin_username
   administrator_password = var.postgres_admin_password

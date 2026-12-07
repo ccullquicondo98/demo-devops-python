@@ -24,6 +24,13 @@ resource "azurerm_kubernetes_cluster" "aks" {
   sku_tier   = "Free"
 
   role_based_access_control_enabled = true
+  oidc_issuer_enabled               = true
+  workload_identity_enabled         = true
+
+  key_vault_secrets_provider {
+    secret_rotation_enabled  = true
+    secret_rotation_interval = "2m"
+  }
 
   node_provisioning_profile {
     mode = "Manual"
@@ -36,6 +43,11 @@ resource "azurerm_kubernetes_cluster" "aks" {
     type            = "VirtualMachineScaleSets"
     vnet_subnet_id  = azurerm_subnet.aks.id
     os_disk_size_gb = 30
+    upgrade_settings {
+      drain_timeout_in_minutes      = 0
+      max_surge                     = "10%"
+      node_soak_duration_in_minutes = 0
+    }
   }
 
   identity {

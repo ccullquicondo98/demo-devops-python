@@ -32,3 +32,18 @@ output "postgres_database_name" {
   description = "Base de datos de la aplicacion"
   value       = azurerm_postgresql_flexible_server_database.database.name
 }
+
+output "key_vault_name" {
+  description = "Nombre del Azure Key Vault"
+  value       = azurerm_key_vault.demo.name
+}
+
+output "key_vault_uri" {
+  description = "URI del Azure Key Vault"
+  value       = azurerm_key_vault.demo.vault_uri
+}
+
+output "demo_api_identity_client_id" {
+  description = "Client ID de la identidad federada de Django"
+  value       = azurerm_user_assigned_identity.demo_api.client_id
+}
