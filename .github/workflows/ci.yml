@@ -15,25 +15,25 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: demo_db
-          POSTGRES_USER: dbuser
-          POSTGRES_PASSWORD: dbpassword
+          POSTGRES_DB: ${{ secrets.DB_NAME }}
+          POSTGRES_USER: ${{ secrets.DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U dbuser -d demo_db"
+          --health-cmd "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      DJANGO_SECRET_KEY: ci-only-secret-key
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
-      DB_NAME: demo_db
-      DB_USER: dbuser
-      DB_PASSWORD: dbpassword
-      DB_HOST: localhost
-      DB_PORT: 5432
+      DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      DJANGO_ALLOWED_HOSTS: ${{ secrets.DJANGO_ALLOWED_HOSTS }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
 
     steps:
       - name: Checkout repository
