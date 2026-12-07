@@ -1,0 +1,56 @@
+
+name: CI - Django Application
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: demo_db
+          POSTGRES_USER: dbuser
+          POSTGRES_PASSWORD: dbpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dbuser -d demo_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SECRET_KEY: ci-only-secret-key
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_NAME: demo_db
+      DB_USER: dbuser
+      DB_PASSWORD: dbpassword
+      DB_HOST: localhost
+      DB_PORT: 5432
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Django tests
+        run: python manage.py test
+
+      - name: Build Docker image
+        run: docker build -t demo-api:ci .
