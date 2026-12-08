@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: demo-api-migrations
+  namespace: demo-app
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: demo-api-migrations
+    spec:
+      serviceAccountName: demo-api-sa
+      restartPolicy: Never
+
+      containers:
+        - name: migrations
+          image: ghcr.io/ccullquicondo98/demo-api:feat-postgresql-docker
+          imagePullPolicy: Always
+
+          command:
+            - python
+            - manage.py
+            - migrate
+            - --noinput
+
+          envFrom:
+            - configMapRef:
+                name: demo-api-config
+            - secretRef:
+                name: demo-api-secret
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"
+
+          volumeMounts:
+            - name: secrets-store
+              mountPath: "/mnt/secrets"
+              readOnly: true
+
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: demo-api-secrets
