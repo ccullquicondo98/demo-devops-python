@@ -3,6 +3,9 @@ name: CI - Django Application
 
 on:
   push:
+    branches:
+      - main
+      - 'feat/**'
   pull_request:
     branches:
       - main
@@ -84,3 +87,35 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  
+  deploy:
+    name: Deploy to AKS
+    runs-on: ubuntu-latest
+    needs: test-and-build
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/postgresql-docker'
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Configure AKS context
+        uses: azure/k8s-set-context@v4
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.AKS_KUBECONFIG }}
+
+      - name: Deploy application
+        run: |
+          kubectl set image deployment/demo-api \
+            demo-api=ghcr.io/${{ github.repository_owner }}/demo-api:sha-${{ github.sha }} \
+            -n demo-app
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/demo-api \
+            -n demo-app \
+            --timeout=180s
+
+          kubectl get pods -n demo-app
