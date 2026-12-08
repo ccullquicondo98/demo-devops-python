@@ -89,6 +89,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
   
+
   deploy:
     name: Deploy to AKS
     runs-on: ubuntu-latest
@@ -96,26 +97,85 @@ jobs:
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/feat/postgresql-docker'
 
-    permissions:
-      contents: read
-
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Configure AKS context
         uses: azure/k8s-set-context@v4
         with:
           method: kubeconfig
           kubeconfig: ${{ secrets.AKS_KUBECONFIG }}
 
-      - name: Deploy application
+      - name: Prepare image tag
+        id: image
         run: |
-          kubectl set image deployment/demo-api \
-            demo-api=ghcr.io/${{ github.repository_owner }}/demo-api:sha-${{ github.sha }} \
-            -n demo-app
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${{ github.repository_owner }}/demo-api:sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Apply Kubernetes infrastructure
+        run: |
+          set -euo pipefail
+
+          kubectl apply -f k8s/base/namespace.yaml
+          kubectl wait --for=jsonpath='{.status.phase}'=Active \
+            namespace/demo-app --timeout=60s
+
+          kubectl apply -f k8s/base/serviceaccount.yaml
+          kubectl apply -f k8s/base/secret-provider-class.yaml
+          kubectl apply -f k8s/base/configmap.yaml
+
+      - name: Run database migrations
+        run: |
+          set -euo pipefail
+
+          kubectl delete job demo-api-migrations \
+            -n demo-app --ignore-not-found --wait=true
+
+          kubectl set image \
+            -f k8s/base/migration-job.yaml \
+            migrations="${{ steps.image.outputs.image }}" \
+            --local -o yaml | kubectl apply -f -
+
+          if ! kubectl wait \
+            --for=condition=complete \
+            job/demo-api-migrations \
+            -n demo-app \
+            --timeout=300s; then
+
+            kubectl describe job demo-api-migrations -n demo-app
+            kubectl logs job/demo-api-migrations \
+              -n demo-app --all-containers=true || true
+            exit 1
+          fi
+
+      - name: Deploy Django application
+        run: |
+          set -euo pipefail
+
+          kubectl set image \
+            -f k8s/base/deployment.yaml \
+            demo-api="${{ steps.image.outputs.image }}" \
+            --local -o yaml | kubectl apply -f -
+
+          kubectl rollout status deployment/demo-api \
+            -n demo-app --timeout=180s
+
+      - name: Apply networking resources
+        run: |
+          set -euo pipefail
+
+          kubectl apply -f k8s/base/service.yaml
+          kubectl apply -f k8s/base/ingress.yaml
+
+      - name: Apply autoscaling
+        run: |
+          set -euo pipefail
+
+          kubectl apply -f k8s/base/hpa.yaml
+          kubectl get hpa -n demo-app
 
       - name: Verify deployment
         run: |
-          kubectl rollout status deployment/demo-api \
-            -n demo-app \
-            --timeout=180s
-
           kubectl get pods -n demo-app
+          kubectl get deployments,services,ingress,hpa -n demo-app
