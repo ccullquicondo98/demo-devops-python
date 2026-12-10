@@ -1,7 +1,8 @@
-import json
 from django.urls import reverse
 from rest_framework.test import APITestCase
+
 from .models import User
+
 
 class TestUserView(APITestCase):
     def setUp(self):
@@ -27,4 +28,4 @@ class TestUserView(APITestCase):
     def test_get(self):
         response = self.client.get(f"{self.url}{self.user.pk}/")
         self.assertEqual(response.status_code, 200)
-        (response.data, {"id": self.user.pk, "name": "Test1", "dni": "09876543210"})
+        self.assertEqual(response.data,{"id": self.user.pk, "name": "Test1", "dni": "09876543210",},)
