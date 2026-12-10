@@ -1,0 +1,59 @@
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl cluster-info
+Kubernetes control plane is running at https://aks-demo-devops-93eo21xs.hcp.eastus2.azmk8s.io:443
+CoreDNS is running at https://aks-demo-devops-93eo21xs.hcp.eastus2.azmk8s.io:443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Metrics-server is running at https://aks-demo-devops-93eo21xs.hcp.eastus2.azmk8s.io:443/api/v1/namespaces/kube-system/services/https:metrics-server:/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl get nodes -o wide
+NAME                                STATUS   ROLES    AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
+aks-nodepool1-21796557-vmss000000   Ready    <none>   6m16s   v1.36.6   10.20.1.4     <none>        Ubuntu 24.04.5 LTS   6.8.0-1074-azure (amd64)   containerd://2.3.7-6
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl get pods -n app-routing-system
+NAME                     READY   STATUS    RESTARTS   AGE
+nginx-6bbb4985c4-bjpq8   1/1     Running   0          7m5s
+nginx-6bbb4985c4-d5b82   1/1     Running   0          6m52s
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl get services -n app-routing-system
+NAME            TYPE           CLUSTER-IP    EXTERNAL-IP     PORT(S)                      AGE
+nginx           LoadBalancer   10.0.215.73   74.157.74.248   80:30947/TCP,443:31394/TCP   7m41s
+nginx-metrics   ClusterIP      10.0.17.39    <none>          10254/TCP                    7m41s
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl get ingressclass
+NAME                                 CONTROLLER                                 PARAMETERS   AGE
+webapprouting.kubernetes.azure.com   webapprouting.kubernetes.azure.com/nginx   <none>       7m52s
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ kubectl get pods -n kube-system | grep -i secrets
+aks-secrets-store-csi-driver-6cmd6                     3/3     Running   1 (7m53s ago)   8m48s
+aks-secrets-store-provider-azure-gx6xx                 1/1     Running   0               8m48s
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl run pg-client   --image=postgres:15   --restart=Never   --command -- sleep 3600
+pod/pg-client created
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl get ns
+NAME                 STATUS   AGE
+app-routing-system   Active   65m
+default              Active   66m
+kube-node-lease      Active   66m
+kube-public          Active   66m
+kube-system          Active   66m
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl get pods
+NAME        READY   STATUS    RESTARTS   AGE
+pg-client   1/1     Running   0          3m43s
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl exec pg-client -- \
+>   getent hosts demo-pg-ccullquicondo.postgres.database.azure.com
+10.20.2.4       d51b6b67637f.private.postgres.database.azure.com demo-pg-ccullquicondo.postgres.database.azure.com
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl exec pg-client -- \
+>   pg_isready \
+>   -h demo-pg-ccullquicondo.postgres.database.azure.com \
+>   -p 5432
+demo-pg-ccullquicondo.postgres.database.azure.com:5432 - accepting connections
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl exec -it pg-client --   psql "host=demo-pg-ccullquicondo.postgres.database.azure.com port=5432 dbnam
+e=demo_db user=demoadmin sslmode=require"
+Password for user demoadmin:
+psql (15.20 (Debian 15.20-1.pgdg13+1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off)
+Type "help" for help.
+
+demo_db=> exit
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$
+(.venv) ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python$ kubectl get pods -n demo-app
+NAME                        READY   STATUS      RESTARTS   AGE
+demo-api-5bf9dc9df9-fpf5h   1/1     Running     0          30m
+demo-api-5bf9dc9df9-kv5tg   1/1     Running     0          31m
+demo-api-migrations-d7bpq   0/1     Completed   0          32m

@@ -264,7 +264,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: vulnerability-scan
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/postgresql-docker'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/postgresql-docker')
 
     environment:
       name: production
@@ -281,7 +281,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: manual-approval
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/postgresql-docker'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/postgresql-docker')
 
     steps:
       - name: Checkout repository

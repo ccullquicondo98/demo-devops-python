@@ -1,0 +1,376 @@
+ccullquicondo@PC-CHRIS:~/projects/devsu-demo-devops-python/infra/terraform$ terraform plan
+data.azurerm_client_config.current: Reading...
+data.azurerm_client_config.current: Read complete after 0s [id=Y2xpZW50Q29uZmlncy9jbGllbnRJZD0wNGIwNzc5NS04ZGRiLTQ2MWEtYmJlZS0wMmY5ZTFiZjdiNDY7b2JqZWN0SWQ9NzE5NzFhYzUtMzE5OC00ZWM0LWIzMTktOGY1MTUyMjE5ZDZkO3N1YnNjcmlwdGlvbklkPWQwNGYxYjFiLWY1ZDctNDJmYi1iYmVlLTdjZDkwY2QxNGY3Njt0ZW5hbnRJZD03N2VmMDUzMC0xNTAxLTRhY2ItYWE5Mi1mYTEwOGY3NTgwMTQ=]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_federated_identity_credential.demo_api will be created
+  + resource "azurerm_federated_identity_credential" "demo_api" {
+      + audience                  = [
+          + "api://AzureADTokenExchange",
+        ]
+      + id                        = (known after apply)
+      + issuer                    = (known after apply)
+      + name                      = "fic-demo-api"
+      + subject                   = "system:serviceaccount:demo-app:demo-api-sa"
+      + user_assigned_identity_id = (known after apply)
+    }
+
+  # azurerm_key_vault.demo will be created
+  + resource "azurerm_key_vault" "demo" {
+      + access_policy                 = (known after apply)
+      + id                            = (known after apply)
+      + location                      = "eastus2"
+      + name                          = "kvdemodevopscc98"
+      + public_network_access_enabled = true
+      + purge_protection_enabled      = true
+      + rbac_authorization_enabled    = true
+      + resource_group_name           = "rg-demo-devops"
+      + sku_name                      = "standard"
+      + soft_delete_retention_days    = 90
+      + tags                          = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+      + tenant_id                     = "77ef0530-1501-4acb-aa92-fa108f758014"
+      + vault_uri                     = (known after apply)
+
+      + network_acls (known after apply)
+    }
+
+  # azurerm_kubernetes_cluster.aks will be created
+  + resource "azurerm_kubernetes_cluster" "aks" {
+      + ai_toolchain_operator_enabled       = false
+      + current_kubernetes_version          = (known after apply)
+      + dns_prefix                          = "aks-demo-devops"
+      + fqdn                                = (known after apply)
+      + http_application_routing_zone_name  = (known after apply)
+      + id                                  = (known after apply)
+      + kube_admin_config                   = (sensitive value)
+      + kube_admin_config_raw               = (sensitive value)
+      + kube_config                         = (sensitive value)
+      + kube_config_raw                     = (sensitive value)
+      + kubernetes_version                  = (known after apply)
+      + location                            = "eastus2"
+      + name                                = "aks-demo-devops"
+      + node_os_upgrade_channel             = "NodeImage"
+      + node_resource_group                 = (known after apply)
+      + node_resource_group_id              = (known after apply)
+      + oidc_issuer_enabled                 = true
+      + oidc_issuer_url                     = (known after apply)
+      + portal_fqdn                         = (known after apply)
+      + private_cluster_enabled             = false
+      + private_cluster_public_fqdn_enabled = false
+      + private_dns_zone_id                 = (known after apply)
+      + private_fqdn                        = (known after apply)
+      + resource_group_name                 = "rg-demo-devops"
+      + role_based_access_control_enabled   = true
+      + run_command_enabled                 = true
+      + sku_tier                            = "Free"
+      + support_plan                        = "KubernetesOfficial"
+      + tags                                = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+      + workload_identity_enabled           = true
+
+      + auto_scaler_profile (known after apply)
+
+      + bootstrap_profile (known after apply)
+
+      + default_node_pool {
+          + kubelet_disk_type    = (known after apply)
+          + max_pods             = (known after apply)
+          + name                 = "nodepool1"
+          + node_count           = 1
+          + node_labels          = (known after apply)
+          + orchestrator_version = (known after apply)
+          + os_disk_size_gb      = 30
+          + os_disk_type         = "Managed"
+          + os_sku               = (known after apply)
+          + scale_down_mode      = "Delete"
+          + type                 = "VirtualMachineScaleSets"
+          + ultra_ssd_enabled    = false
+          + vm_size              = "Standard_D2ls_v5"
+          + vnet_subnet_id       = (known after apply)
+          + workload_runtime     = (known after apply)
+
+          + upgrade_settings {
+              + drain_timeout_in_minutes      = 0
+              + max_surge                     = "10%"
+              + node_soak_duration_in_minutes = 0
+            }
+        }
+
+      + identity {
+          + identity_ids = (known after apply)
+          + principal_id = (known after apply)
+          + tenant_id    = (known after apply)
+          + type         = "UserAssigned"
+        }
+
+      + key_vault_secrets_provider {
+          + secret_identity          = (known after apply)
+          + secret_rotation_enabled  = true
+          + secret_rotation_interval = "2m"
+        }
+
+      + kubelet_identity (known after apply)
+
+      + network_profile {
+          + dns_service_ip     = (known after apply)
+          + ip_versions        = (known after apply)
+          + load_balancer_sku  = "standard"
+          + network_data_plane = "azure"
+          + network_mode       = (known after apply)
+          + network_plugin     = "kubenet"
+          + network_policy     = (known after apply)
+          + outbound_type      = "loadBalancer"
+          + pod_cidr           = "10.244.0.0/16"
+          + pod_cidrs          = (known after apply)
+          + service_cidr       = (known after apply)
+          + service_cidrs      = (known after apply)
+
+          + load_balancer_profile (known after apply)
+
+          + nat_gateway_profile (known after apply)
+        }
+
+      + node_provisioning_profile {
+          + default_node_pools = "Auto"
+          + mode               = "Manual"
+        }
+
+      + web_app_routing {
+          + default_nginx_controller = "External"
+          + dns_zone_ids             = []
+          + web_app_routing_identity = (known after apply)
+        }
+
+      + windows_profile (known after apply)
+    }
+
+  # azurerm_postgresql_flexible_server.postgres will be created
+  + resource "azurerm_postgresql_flexible_server" "postgres" {
+      + administrator_login           = (sensitive value)
+      + administrator_password        = (sensitive value)
+      + administrator_password_wo     = (write-only attribute)
+      + auto_grow_enabled             = false
+      + backup_retention_days         = 7
+      + delegated_subnet_id           = (known after apply)
+      + fqdn                          = (known after apply)
+      + geo_redundant_backup_enabled  = false
+      + id                            = (known after apply)
+      + location                      = "eastus2"
+      + name                          = "demo-pg-ccullquicondo"
+      + private_dns_zone_id           = (known after apply)
+      + public_network_access_enabled = false
+      + resource_group_name           = "rg-demo-devops"
+      + sku_name                      = "B_Standard_B2s"
+      + storage_iops                  = (known after apply)
+      + storage_mb                    = 32768
+      + storage_throughput            = (known after apply)
+      + storage_tier                  = (known after apply)
+      + storage_type                  = "Premium_LRS"
+      + tags                          = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+      + version                       = "15"
+      + zone                          = "1"
+
+      + authentication (known after apply)
+    }
+
+  # azurerm_postgresql_flexible_server_database.database will be created
+  + resource "azurerm_postgresql_flexible_server_database" "database" {
+      + charset   = "UTF8"
+      + collation = "en_US.utf8"
+      + id        = (known after apply)
+      + name      = "demo_db"
+      + server_id = (known after apply)
+    }
+
+  # azurerm_private_dns_zone.postgres will be created
+  + resource "azurerm_private_dns_zone" "postgres" {
+      + id                                                    = (known after apply)
+      + max_number_of_record_sets                             = (known after apply)
+      + max_number_of_virtual_network_links                   = (known after apply)
+      + max_number_of_virtual_network_links_with_registration = (known after apply)
+      + name                                                  = "private.postgres.database.azure.com"
+      + number_of_record_sets                                 = (known after apply)
+      + resource_group_name                                   = "rg-demo-devops"
+      + tags                                                  = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+
+      + soa_record (known after apply)
+    }
+
+  # azurerm_private_dns_zone_virtual_network_link.postgres will be created
+  + resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
+      + id                   = (known after apply)
+      + name                 = "postgres-vnet-link"
+      + private_dns_zone_id  = (known after apply)
+      + registration_enabled = false
+      + resolution_policy    = (known after apply)
+      + virtual_network_id   = (known after apply)
+    }
+
+  # azurerm_resource_group.rg will be created
+  + resource "azurerm_resource_group" "rg" {
+      + id       = (known after apply)
+      + location = "eastus2"
+      + name     = "rg-demo-devops"
+      + tags     = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+    }
+
+  # azurerm_role_assignment.aks_network_contributor will be created
+  + resource "azurerm_role_assignment" "aks_network_contributor" {
+      + condition_version                = (known after apply)
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = (known after apply)
+      + principal_type                   = (known after apply)
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Network Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # azurerm_role_assignment.demo_api_keyvault will be created
+  + resource "azurerm_role_assignment" "demo_api_keyvault" {
+      + condition_version                = (known after apply)
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = (known after apply)
+      + principal_type                   = (known after apply)
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Key Vault Secrets User"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = true
+    }
+
+  # azurerm_subnet.aks will be created
+  + resource "azurerm_subnet" "aks" {
+      + address_prefixes                              = [
+          + "10.20.1.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "snet-aks"
+      + network_security_group_id                     = (known after apply)
+      + network_security_group_id_wo                  = (write-only attribute)
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "rg-demo-devops"
+      + route_table_id                                = (known after apply)
+      + route_table_id_wo                             = (write-only attribute)
+      + virtual_network_name                          = "vnet-demo-devops"
+    }
+
+  # azurerm_subnet.postgres will be created
+  + resource "azurerm_subnet" "postgres" {
+      + address_prefixes                              = [
+          + "10.20.2.0/28",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "snet-postgres"
+      + network_security_group_id                     = (known after apply)
+      + network_security_group_id_wo                  = (write-only attribute)
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "rg-demo-devops"
+      + route_table_id                                = (known after apply)
+      + route_table_id_wo                             = (write-only attribute)
+      + virtual_network_name                          = "vnet-demo-devops"
+
+      + delegation {
+          + name = "postgres-delegation"
+
+          + service_delegation {
+              + actions = [
+                  + "Microsoft.Network/virtualNetworks/subnets/join/action",
+                ]
+              + name    = "Microsoft.DBforPostgreSQL/flexibleServers"
+            }
+        }
+    }
+
+  # azurerm_user_assigned_identity.aks will be created
+  + resource "azurerm_user_assigned_identity" "aks" {
+      + client_id           = (known after apply)
+      + id                  = (known after apply)
+      + location            = "eastus2"
+      + name                = "id-aks-demo-devops"
+      + principal_id        = (known after apply)
+      + resource_group_name = "rg-demo-devops"
+      + tags                = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+      + tenant_id           = (known after apply)
+    }
+
+  # azurerm_user_assigned_identity.demo_api will be created
+  + resource "azurerm_user_assigned_identity" "demo_api" {
+      + client_id           = (known after apply)
+      + id                  = (known after apply)
+      + location            = "eastus2"
+      + name                = "id-demo-api-workload"
+      + principal_id        = (known after apply)
+      + resource_group_name = "rg-demo-devops"
+      + tags                = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+      + tenant_id           = (known after apply)
+    }
+
+  # azurerm_virtual_network.vnet will be created
+  + resource "azurerm_virtual_network" "vnet" {
+      + address_space                  = [
+          + "10.20.0.0/16",
+        ]
+      + dns_servers                    = (known after apply)
+      + guid                           = (known after apply)
+      + id                             = (known after apply)
+      + location                       = "eastus2"
+      + name                           = "vnet-demo-devops"
+      + private_endpoint_vnet_policies = "Disabled"
+      + resource_group_name            = "rg-demo-devops"
+      + subnet                         = (known after apply)
+      + tags                           = {
+          + "environment" = "challenge"
+          + "managed_by"  = "terraform"
+          + "project"     = "demo-devops"
+        }
+    }
+
+Plan: 15 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + aks_identity_principal_id   = (known after apply)
+  + demo_api_identity_client_id = (known after apply)
+  + key_vault_uri               = (known after apply)
+  + postgres_fqdn               = (known after apply)
+  + vnet_id                     = (known after apply)
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't guarantee to take exactly these actions if you run "terraform apply" now.
