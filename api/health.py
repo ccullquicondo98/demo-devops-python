@@ -1,5 +1,5 @@
+from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.db import connection
 
 
 def health(request):
@@ -19,7 +19,7 @@ def readiness(request):
             'database': 'connected'
         })
 
-    except Exception:
+    except DatabaseError:
         return JsonResponse(
             {
                 'status': 'not_ready',
