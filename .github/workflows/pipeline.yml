@@ -141,7 +141,10 @@ jobs:
     name: Code Coverage
     runs-on: ubuntu-latest
     needs: static-code-analysis
-
+    
+    env:
+      COVERAGE_FILE: coverage-data
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -153,6 +156,12 @@ jobs:
 
       - name: Install Coverage.py
         run: pip install coverage
+
+      - name: Verify coverage data
+        run: |
+          echo "Checking coverage file..."
+          ls -lah
+          test -f coverage-data && echo "Coverage file exists!" || exit 1
 
       - name: Download coverage data
         uses: actions/download-artifact@v4
