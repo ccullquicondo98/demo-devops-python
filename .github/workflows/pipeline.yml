@@ -157,17 +157,17 @@ jobs:
       - name: Install Coverage.py
         run: pip install coverage
 
-      - name: Verify coverage data
-        run: |
-          echo "Checking coverage file..."
-          ls -lah
-          test -f coverage-data && echo "Coverage file exists!" || exit 1
-
       - name: Download coverage data
         uses: actions/download-artifact@v4
         with:
           name: coverage-data
 
+      - name: Verify coverage data
+        run: |
+          echo "Checking coverage file..."
+          ls -lah
+          test -f coverage-data && echo "Coverage file exists!" || exit 1
+          
       - name: Generate coverage reports
         run: |
           coverage report
