@@ -32,6 +32,11 @@ resource "azurerm_kubernetes_cluster" "aks" {
     secret_rotation_interval = "2m"
   }
 
+  web_app_routing {
+    dns_zone_ids             = []
+    default_nginx_controller = "External"
+  }
+
   node_provisioning_profile {
     mode = "Manual"
   }
